@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Routine Calendar</title>
+<style>
+:root{--bg:#efeafd;--bg2:#e0f4ff;--card:#fff;--ink:#241a45;--mute:#6f6890;--line:#e6defa;--accent:#7c4dff;--accent2:#ff4d8d;--today:#ffd36b;--today2:#ff9f5a}
+@media (prefers-color-scheme:dark){:root{--bg:#171233;--bg2:#0f2238;--card:#221b45;--ink:#f3efff;--mute:#aaa3cf;--line:#383064;--accent:#9d7bff;--accent2:#ff6fa3;--today:#7a5a14;--today2:#8a3f1d}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:linear-gradient(135deg,var(--bg),var(--bg2)) fixed;color:var(--ink);min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:1fr 340px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+h1{margin:0 0 10px;font-size:1.5rem;background:linear-gradient(90deg,#7c4dff,#ff4d8d,#ff9f5a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.panel{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:14px;padding:14px;box-shadow:0 6px 18px rgba(124,77,255,.12)}
+.wrap>.panel{border-image:linear-gradient(90deg,#7c4dff,#ff4d8d,#ff9f5a) 1;border-image-width:5px 0 0 0;border-radius:0 0 14px 14px}
+aside .panel:nth-child(1){border-top-color:#14b8a6}
+aside .panel:nth-child(2){border-top-color:#ff4d8d}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.head h2{margin:0;font-size:1.15rem}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--accent)}
+button.primary{background:linear-gradient(90deg,#7c4dff,#ff4d8d);color:#fff;border:0;font-weight:600;padding:10px 12px}
+#prev,#next{background:var(--accent);color:#fff;border:0;width:36px;height:36px;border-radius:50%}
+.head h2{color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-size:.82rem;font-weight:700;color:#fff;padding:6px 0;border-radius:8px}
+#dows .dow:nth-child(1){background:#ff5a5f}#dows .dow:nth-child(2){background:#7c4dff}#dows .dow:nth-child(3){background:#2d9cff}#dows .dow:nth-child(4){background:#14b8a6}#dows .dow:nth-child(5){background:#f59e0b}#dows .dow:nth-child(6){background:#ec4899}#dows .dow:nth-child(7){background:#8b5cf6}
+.cell{min-height:78px;border:1px solid var(--line);border-radius:8px;padding:4px;cursor:pointer;overflow:hidden;background:var(--card)}
+.cell.out{opacity:.4}
+.cell:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(124,77,255,.25)}
+.cell{transition:transform .12s}
+.cell.has{background:linear-gradient(160deg,var(--card),rgba(124,77,255,.10))}
+.cell.today{background:linear-gradient(135deg,var(--today),var(--today2))}
+.cell.today .n{color:#fff;background:#ff4d8d;border-radius:50%;display:inline-block;width:22px;height:22px;text-align:center;line-height:22px}
+.cell.sel{outline:3px solid var(--accent2)}
+.cell .n{font-size:.8rem;font-weight:600}
+.chip{display:block;font-size:.68rem;font-weight:600;border-radius:4px;padding:1px 4px;margin-top:2px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{font-size:.68rem;color:var(--mute)}
+label{display:block;font-size:.82rem;color:var(--mute);margin:8px 0 3px}
+input,select{width:100%;font:inherit;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.days label{display:flex;align-items:center;gap:4px;margin:0;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.days input{width:auto}
+.item{box-shadow:0 2px 6px rgba(0,0,0,.08);display:flex;justify-content:space-between;align-items:center;gap:8px;border-left:5px solid;background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:8px}
+.item small{color:var(--mute)}
+.item button{padding:3px 8px}
+.empty{color:var(--mute);font-size:.9rem;margin-top:8px}
+.crow{background:linear-gradient(160deg,var(--card),rgba(255,77,141,.07));border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;position:relative}
+.crow .rm{position:absolute;top:6px;right:6px;padding:0 8px;line-height:22px}
+.crow input[type=color]{height:34px;padding:2px}
+.crow .top{display:grid;grid-template-columns:1fr 54px;gap:8px;margin-right:34px}
+.tabs{display:flex;gap:6px;margin-bottom:6px}
+.tabs button.on{background:linear-gradient(90deg,#7c4dff,#ff4d8d);color:#fff;border:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="panel">
+    <h1>Class Routine Calendar</h1>
+    <div class="head">
+      <button id="prev" aria-label="Previous month">&lt;</button>
+      <h2 id="title"></h2>
+      <button id="next" aria-label="Next month">&gt;</button>
+    </div>
+    <div class="grid" id="dows"></div>
+    <div class="grid" id="cal"></div>
+  </section>
+
+  <aside style="display:grid;gap:16px;align-content:start">
+    <section class="panel">
+      <h2 style="margin:0;font-size:1.05rem" id="dayTitle"></h2>
+      <div id="dayList"></div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin:0 0 4px;font-size:1.05rem">Add class</h2>
+      <div class="tabs">
+        <button id="tWeekly" class="on" type="button">Every week</button>
+        <button id="tOnce" type="button">One date only</button>
+      </div>
+      <div id="rows"></div>
+      <button type="button" id="addRow" style="width:100%;margin-top:8px">+ Add another class</button>
+      <div id="weeklyBox">
+        <label>Days</label>
+        <div class="days" id="dayBoxes"></div>
+      </div>
+      <div id="onceBox" style="display:none">
+        <label for="date">Date</label>
+        <input id="date" type="date">
+      </div>
+      <button class="primary" id="add" style="width:100%;margin-top:12px">Save all classes</button>
+    </section>
+  </aside>
+</div>
+
+<script>
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const KEY="class-routine-v1";
+let classes=[];
+try{classes=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){classes=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(classes))}catch(e){}};
+
+let view=new Date();view.setDate(1);
+let selected=iso(new Date());
+let mode="weekly";
+
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parse(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
+function onDate(s){
+  const w=parse(s).getDay();
+  return classes.filter(c=>c.type==="once"?c.date===s:c.days.includes(w))
+    .sort((a,b)=>a.start.localeCompare(b.start));
+}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function render(){
+  document.getElementById("title").textContent=view.toLocaleString("en",{month:"long",year:"numeric"});
+  const cal=document.getElementById("cal");cal.innerHTML="";
+  const first=new Date(view.getFullYear(),view.getMonth(),1);
+  const start=new Date(first);start.setDate(1-first.getDay());
+  const today=iso(new Date());
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    const s=iso(d),list=onDate(s);
+    const el=document.createElement("div");
+    el.className="cell"+(list.length?" has":"")+(d.getMonth()!==view.getMonth()?" out":"")+(s===today?" today":"")+(s===selected?" sel":"");
+    el.innerHTML='<div class="n">'+d.getDate()+'</div>'+
+      list.slice(0,2).map(c=>'<span class="chip" style="background:'+c.color+'">'+esc(c.start)+' '+esc(c.subject)+'</span>').join("")+
+      (list.length>2?'<div class="more">+'+(list.length-2)+' more</div>':"");
+    el.onclick=()=>{selected=s;document.getElementById("date").value=s;render()};
+    cal.appendChild(el);
+  }
+  renderDay();
+}
+
+function renderDay(){
+  const d=parse(selected);
+  document.getElementById("dayTitle").textContent=d.toLocaleDateString("en",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const list=onDate(selected),box=document.getElementById("dayList");
+  if(!list.length){box.innerHTML='<p class="empty">No classes on this day. Add one below.</p>';return}
+  box.innerHTML=list.map(c=>'<div class="item" style="border-color:'+c.color+';background:color-mix(in srgb,'+c.color+' 16%,var(--card))"><div><strong>'+esc(c.subject)+'</strong><br><small>'+esc(c.start)+' - '+esc(c.end)+(c.room?' | '+esc(c.room):'')+(c.type==="once"?' | one-time':' | weekly')+'</small></div><button data-id="'+c.id+'">Delete</button></div>').join("");
+  box.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    if(confirm("Delete this class?")){classes=classes.filter(c=>c.id!==b.dataset.id);save();render()}
+  });
+}
+
+document.getElementById("dows").innerHTML=DOW.map(d=>'<div class="dow">'+d+'</div>').join("");
+document.getElementById("dayBoxes").innerHTML=DOW.map((d,i)=>'<label><input type="checkbox" value="'+i+'">'+d+'</label>').join("");
+document.getElementById("date").value=selected;
+
+document.getElementById("prev").onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+document.getElementById("next").onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+
+function setMode(m){
+  mode=m;
+  document.getElementById("tWeekly").classList.toggle("on",m==="weekly");
+  document.getElementById("tOnce").classList.toggle("on",m==="once");
+  document.getElementById("weeklyBox").style.display=m==="weekly"?"":"none";
+  document.getElementById("onceBox").style.display=m==="once"?"":"none";
+}
+document.getElementById("tWeekly").onclick=()=>setMode("weekly");
+document.getElementById("tOnce").onclick=()=>setMode("once");
+
+const rowsBox=document.getElementById("rows");
+function addRow(){
+  const r=document.createElement("div");r.className="crow";
+  r.innerHTML='<button type="button" class="rm" aria-label="Remove this class">x</button>'+
+   '<div class="top"><input class="f-sub" placeholder="Subject, e.g. Digital Logic Design"><input class="f-col" type="color" value="#1f5eff"></div>'+
+   '<div class="row"><div><label>Start</label><input class="f-st" type="time" value="09:00"></div><div><label>End</label><input class="f-en" type="time" value="10:00"></div></div>'+
+   '<label>Room / Teacher (optional)</label><input class="f-room" placeholder="e.g. Room 304">';
+  r.querySelector(".rm").onclick=()=>{if(rowsBox.children.length>1)r.remove()};
+  rowsBox.appendChild(r);
+  r.querySelector(".f-sub").focus();
+}
+document.getElementById("addRow").onclick=addRow;
+addRow();
+
+document.getElementById("add").onclick=()=>{
+  let days=[],date="";
+  if(mode==="weekly"){
+    days=[...document.querySelectorAll("#dayBoxes input:checked")].map(i=>Number(i.value));
+    if(!days.length){alert("Select at least one day.");return}
+  }else{
+    date=document.getElementById("date").value;
+    if(!date){alert("Please pick a date.");return}
+  }
+  const list=[];
+  for(const r of rowsBox.children){
+    const subject=r.querySelector(".f-sub").value.trim();
+    const start=r.querySelector(".f-st").value,end=r.querySelector(".f-en").value;
+    const empty=!subject&&!r.querySelector(".f-room").value.trim();
+    if(empty)continue;
+    if(!subject){alert("Every class needs a subject name.");return}
+    if(!start||!end||end<=start){alert("End time must be after start time for: "+subject);return}
+    const c={id:String(Date.now())+Math.random().toString(36).slice(2,7),subject,start,end,room:r.querySelector(".f-room").value.trim(),color:r.querySelector(".f-col").value,type:mode};
+    if(mode==="weekly")c.days=days;else c.date=date;
+    list.push(c);
+  }
+  if(!list.length){alert("Add at least one class.");return}
+  classes.push(...list);save();
+  if(mode==="once"){selected=date;view=parse(date);view.setDate(1)}
+  rowsBox.innerHTML="";addRow();
+  document.querySelectorAll("#dayBoxes input").forEach(i=>i.checked=false);
+  render();
+};
+render();
+</script>
+</body>
+</html>
