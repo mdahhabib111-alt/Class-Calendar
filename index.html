@@ -15,7 +15,7 @@
 --accent:#7c4dff;--accent2:#ff4d8d;
 --today:#ffd36b;--today2:#ff9f5a
 }
-@media(prefers-color-scheme:dark){
+@media (prefers-color-scheme:dark){
 :root{
 --bg:#171233;--bg2:#0f2238;--card:#221b45;
 --ink:#f3efff;--mute:#aaa3cf;--line:#383064;
@@ -29,12 +29,10 @@ background:linear-gradient(135deg,var(--bg),var(--bg2)) fixed;
 color:var(--ink);min-height:100vh
 }
 .wrap{
-max-width:1100px;margin:auto;padding:16px;
+max-width:1100px;margin:0 auto;padding:16px;
 display:grid;gap:16px;grid-template-columns:1fr 340px
 }
-@media(max-width:860px){
-.wrap{grid-template-columns:1fr}
-}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
 h1{
 margin:0 0 10px;font-size:1.5rem;
 background:linear-gradient(90deg,#7c4dff,#ff4d8d,#ff9f5a);
@@ -70,6 +68,9 @@ color:#fff;border:0;font-weight:600;padding:10px 12px
 background:var(--accent);color:#fff;border:0;
 width:36px;height:36px;border-radius:50%
 }
+button:focus-visible,input:focus-visible,select:focus-visible{
+outline:2px solid var(--accent);outline-offset:1px
+}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .dow{
 text-align:center;font-size:.82rem;font-weight:700;
@@ -88,12 +89,16 @@ border-radius:8px;padding:4px;cursor:pointer;
 overflow:hidden;background:var(--card);transition:transform .12s
 }
 .cell.out{opacity:.4}
-.cell:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(124,77,255,.25)}
+.cell:hover{
+transform:translateY(-2px);
+box-shadow:0 4px 10px rgba(124,77,255,.25)
+}
 .cell.has{background:linear-gradient(160deg,var(--card),rgba(124,77,255,.10))}
 .cell.today{background:linear-gradient(135deg,var(--today),var(--today2))}
 .cell.today .n{
 color:#fff;background:#ff4d8d;border-radius:50%;
-display:inline-block;width:22px;height:22px;text-align:center;line-height:22px
+display:inline-block;width:22px;height:22px;
+text-align:center;line-height:22px
 }
 .cell.sel{outline:3px solid var(--accent2)}
 .cell .n{font-size:.8rem;font-weight:600}
@@ -103,7 +108,10 @@ border-radius:4px;padding:1px 4px;margin-top:2px;
 color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
 .more{font-size:.68rem;color:var(--mute)}
-label{display:block;font-size:.82rem;color:var(--mute);margin:8px 0 3px}
+label{
+display:block;font-size:.82rem;color:var(--mute);
+margin:8px 0 3px
+}
 input,select{
 width:100%;font:inherit;padding:7px;
 border:1px solid var(--line);border-radius:8px;
@@ -120,14 +128,19 @@ border-radius:8px;padding:4px 8px
 .item{
 box-shadow:0 2px 6px rgba(0,0,0,.08);
 display:flex;justify-content:space-between;
-align-items:center;gap:8px;border-left:5px solid;
-background:var(--bg);border-radius:8px;
-padding:8px 10px;margin-top:8px
+align-items:center;gap:8px;
+border-left:5px solid;background:var(--bg);
+border-radius:8px;padding:8px 10px;margin-top:8px
 }
 .item small{color:var(--mute)}
-.item button{padding:3px 8px}
 .item-actions{display:flex;gap:5px;flex-shrink:0}
-.item-actions button{font-size:.8rem}
+.item-actions button{padding:4px 8px;font-size:.8rem}
+.item-actions button:first-child{
+background:#7c4dff;color:#fff;border:0
+}
+.item-actions button:last-child{
+background:#ff4d6d;color:#fff;border:0
+}
 .empty{color:var(--mute);font-size:.9rem;margin-top:8px}
 .crow{
 background:linear-gradient(160deg,var(--card),rgba(255,77,141,.07));
@@ -202,7 +215,6 @@ color:#fff;border:0
 Save all classes
 </button>
 </section>
-
 </aside>
 </div>
 
@@ -213,9 +225,7 @@ const KEY="class-routine-v1";
 let classes=[];
 try{
 classes=JSON.parse(localStorage.getItem(KEY))||[];
-}catch(e){
-classes=[];
-}
+}catch(e){classes=[]}
 
 const save=()=>{
 try{
@@ -259,6 +269,7 @@ return String(t).replace(/[&<>"']/g,c=>({
 }
 
 function render(){
+
 document.getElementById("title").textContent=
 view.toLocaleString("en",{month:"long",year:"numeric"});
 
@@ -272,6 +283,7 @@ start.setDate(1-first.getDay());
 const today=iso(new Date());
 
 for(let i=0;i<42;i++){
+
 const d=new Date(start);
 d.setDate(start.getDate()+i);
 
@@ -307,35 +319,27 @@ cal.appendChild(el);
 renderDay();
 }
 
-/* EDIT CLASS */
-
+// EDIT CLASS
 function editClass(id){
 
-const c=classes.find(c=>c.id===id);
+const c=classes.find(x=>x.id===id);
 if(!c)return;
 
-const subject=prompt("Enter class name:",c.subject);
+const subject=prompt("Subject:",c.subject);
 if(subject===null)return;
 
-if(!subject.trim()){
-alert("Subject cannot be empty.");
-return;
-}
-
-const start=prompt("Enter start time (HH:MM):",c.start);
+const start=prompt("Start Time:",c.start);
 if(start===null)return;
 
-const end=prompt("Enter end time (HH:MM):",c.end);
+const end=prompt("End Time:",c.end);
 if(end===null)return;
 
-if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(start)||
-!/^([01]\d|2[0-3]):[0-5]\d$/.test(end)||
-end<=start){
-alert("Please enter valid times. End time must be after start time.");
+if(!subject.trim()||!start||!end||end<=start){
+alert("Invalid information!");
 return;
 }
 
-const room=prompt("Enter room / teacher:",c.room||"");
+const room=prompt("Room / Teacher:",c.room||"");
 if(room===null)return;
 
 c.subject=subject.trim();
@@ -345,11 +349,9 @@ c.room=room.trim();
 
 save();
 render();
-
 }
 
-/* SHOW CLASSES + EDIT + DELETE */
-
+// SHOW CLASSES + EDIT + DELETE
 function renderDay(){
 
 const d=parse(selected);
@@ -358,31 +360,36 @@ document.getElementById("dayTitle").textContent=
 d.toLocaleDateString("en",{
 weekday:"long",
 day:"numeric",
-month:"long",
-year:"numeric"
+month:"long"
 });
 
 const list=onDate(selected);
 const box=document.getElementById("dayList");
 
 if(!list.length){
-box.innerHTML='<p class="empty">No classes on this day. Add one below.</p>';
+box.innerHTML=
+'<p class="empty">No classes on this day. Add one below.</p>';
 return;
 }
 
 box.innerHTML=list.map(c=>
-'<div class="item" style="border-color:'+c.color+'">'+
+'<div class="item" style="border-color:'+c.color+
+';background:color-mix(in srgb,'+c.color+
+' 16%,var(--card))">'+
+
 '<div><strong>'+esc(c.subject)+'</strong><br>'+
 '<small>'+esc(c.start)+' - '+esc(c.end)+
 (c.room?' | '+esc(c.room):'')+
 (c.type==="once"?' | one-time':' | weekly')+
 '</small></div>'+
+
 '<div class="item-actions">'+
 '<button data-edit="'+c.id+'">Edit</button>'+
 '<button data-delete="'+c.id+'">Delete</button>'+
 '</div></div>'
 ).join("");
 
+// DELETE BUTTON
 box.querySelectorAll("[data-delete]").forEach(b=>{
 b.onclick=()=>{
 if(confirm("Delete this class?")){
@@ -393,14 +400,16 @@ render();
 };
 });
 
+// EDIT BUTTON
 box.querySelectorAll("[data-edit]").forEach(b=>{
-b.onclick=()=>editClass(b.dataset.edit);
+b.onclick=()=>{
+editClass(b.dataset.edit);
+};
 });
 
 }
 
-/* CALENDAR SETUP */
-
+// DAY NAMES
 document.getElementById("dows").innerHTML=
 DOW.map(d=>'<div class="dow">'+d+'</div>').join("");
 
@@ -411,6 +420,7 @@ DOW.map((d,i)=>
 
 document.getElementById("date").value=selected;
 
+// PREVIOUS / NEXT MONTH
 document.getElementById("prev").onclick=()=>{
 view.setMonth(view.getMonth()-1);
 render();
@@ -421,9 +431,9 @@ view.setMonth(view.getMonth()+1);
 render();
 };
 
-/* WEEKLY / ONCE MODE */
-
+// MODE
 function setMode(m){
+
 mode=m;
 
 document.getElementById("tWeekly").classList.toggle("on",m==="weekly");
@@ -439,8 +449,7 @@ m==="once"?"":"none";
 document.getElementById("tWeekly").onclick=()=>setMode("weekly");
 document.getElementById("tOnce").onclick=()=>setMode("once");
 
-/* ADD CLASS ROW */
-
+// ADD CLASS ROW
 const rowsBox=document.getElementById("rows");
 
 function addRow(){
@@ -449,7 +458,7 @@ const r=document.createElement("div");
 r.className="crow";
 
 r.innerHTML=
-'<button type="button" class="rm">x</button>'+
+'<button type="button" class="rm" aria-label="Remove this class">x</button>'+
 '<div class="top">'+
 '<input class="f-sub" placeholder="Subject, e.g. Digital Logic Design">'+
 '<input class="f-col" type="color" value="#1f5eff">'+
@@ -472,11 +481,11 @@ r.querySelector(".f-sub").focus();
 document.getElementById("addRow").onclick=addRow;
 addRow();
 
-/* SAVE CLASSES */
-
+// SAVE CLASSES
 document.getElementById("add").onclick=()=>{
 
-let days=[],date="";
+let days=[];
+let date="";
 
 if(mode==="weekly"){
 
@@ -496,7 +505,6 @@ if(!date){
 alert("Please pick a date.");
 return;
 }
-
 }
 
 const list=[];
@@ -508,7 +516,9 @@ const start=r.querySelector(".f-st").value;
 const end=r.querySelector(".f-en").value;
 const room=r.querySelector(".f-room").value.trim();
 
-if(!subject&&!room)continue;
+const empty=!subject&&!room;
+
+if(empty)continue;
 
 if(!subject){
 alert("Every class needs a subject name.");
@@ -537,7 +547,6 @@ c.date=date;
 }
 
 list.push(c);
-
 }
 
 if(!list.length){
@@ -557,14 +566,14 @@ view.setDate(1);
 rowsBox.innerHTML="";
 addRow();
 
-document.querySelectorAll("#dayBoxes input").forEach(i=>i.checked=false);
+document.querySelectorAll("#dayBoxes input").forEach(i=>{
+i.checked=false;
+});
 
 render();
-
 };
 
 render();
-
 </script>
 </body>
 </html>
